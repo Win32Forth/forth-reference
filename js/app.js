@@ -2,7 +2,7 @@
   "use strict";
 
   var SETS = [
-    { id: "all", label: "All", sets: null },
+    { id: "any", label: "Any", sets: null },
     { id: "core", label: "Core", sets: ["CORE"] },
     { id: "core-ext", label: "Core extension", sets: ["CORE EXT"] },
     { id: "block", label: "Block", sets: ["BLOCK", "BLOCK EXT"] },
@@ -43,11 +43,12 @@
     bySection: {},
     byName: {},
     chapters: {},
-    filter: "all",
+    filter: "any",
     view: { kind: "home" },
     hits: [],
     active: -1,
-    quiet: false
+    quiet: false,
+    listScroll: false
   };
 
   function storageGet(key, fallback) {
@@ -74,9 +75,11 @@
 
   function setMeta(kicker, title, wordTitle) {
     kickerEl.textContent = kicker || "";
+    kickerEl.hidden = !kicker;
     titleEl.textContent = title || "";
+    titleEl.hidden = !title;
     titleEl.classList.toggle("word", !!wordTitle);
-    document.title = title && title !== "Forth 2012" ? title + " · Forth 2012" : "Forth 2012";
+    document.title = title ? title + " · Forth 2012" : "Forth 2012";
   }
 
   function applyTheme(theme) {
@@ -124,7 +127,7 @@
     return -1;
   }
 
-  function searchWords(raw) {
+  function searchWords(raw, limit) {
     var query = String(raw || "").trim().toLowerCase();
     if (!query) return [];
     var hits = [];
@@ -144,7 +147,7 @@
       if (as > bs) return 1;
       return 0;
     });
-    return hits.slice(0, 30);
+    return limit ? hits.slice(0, limit) : hits;
   }
 
   function stackLine(word) {
@@ -161,7 +164,7 @@
   }
 
   function showSuggest(raw) {
-    state.hits = searchWords(raw);
+    state.hits = searchWords(raw, 30);
     clear(suggestEl);
     if (!state.hits.length) {
       hideSuggest();
@@ -284,10 +287,12 @@
       else showChapter(chapter);
       return;
     }
-    showHome();
+    var scroll = state.listScroll;
+    state.listScroll = false;
+    paintList(scroll);
   }
 
-  function resetArticle() {
+  function clearArticle(scroll) {
     setStatus("");
     bylineEl.hidden = true;
     bylineEl.textContent = "";
@@ -296,8 +301,14 @@
     clear(bodyEl);
     alsoEl.hidden = true;
     clear(alsoEl);
-    window.scrollTo(0, 0);
-    searchInput.blur();
+    if (scroll) {
+      window.scrollTo(0, 0);
+      searchInput.blur();
+    }
+  }
+
+  function resetArticle() {
+    clearArticle(true);
   }
 
   function showMissing(label) {
@@ -309,46 +320,45 @@
     bodyEl.appendChild(p);
   }
 
-  function showHome() {
-    state.view = { kind: "home" };
-    state.quiet = true;
-    searchInput.value = "";
-    hideSuggest();
-    if (state.filter !== "all") {
-      showBrowse();
+  function enterListMode(scroll) {
+    state.listScroll = !!scroll;
+    if (parseHash().kind !== "home") {
+      go("#/", "push");
       return;
     }
-    resetArticle();
-    setMeta("Forth 2012", "Reference", false);
-    var lede = document.createElement("p");
-    lede.textContent = "Search a word, or a pronunciation such as store. The chapters below are the rest of the standard, kept in this page.";
-    bodyEl.appendChild(lede);
-    var list = document.createElement("ul");
-    list.className = "chapter-list";
-    var chapters = Object.keys(state.chapters);
-    chapters.forEach(function (id) {
-      var chapter = state.chapters[id];
-      var item = document.createElement("li");
-      var link = document.createElement("a");
-      link.href = "#/c/" + chapter.id;
-      link.textContent = chapter.title;
-      item.appendChild(link);
-      list.appendChild(item);
-    });
-    bodyEl.appendChild(list);
+    paintList(state.listScroll);
+    state.listScroll = false;
   }
 
-  function showBrowse() {
-    resetArticle();
-    var spec = currentSet();
-    var words = state.words.filter(inFilter).sort(function (a, b) {
+  function wordsInSet() {
+    return state.words.filter(inFilter).sort(function (a, b) {
       var as = sectionKey(a.section);
       var bs = sectionKey(b.section);
       if (as < bs) return -1;
       if (as > bs) return 1;
       return 0;
     });
-    setMeta(words.length + (words.length === 1 ? " word" : " words"), spec.label, false);
+  }
+
+  function paintList(scroll) {
+    state.view = { kind: "home" };
+    var query = searchInput.value.trim();
+    var spec = currentSet();
+    if (!query && spec.id === "any") {
+      clearArticle(false);
+      setMeta("", "", false);
+      return;
+    }
+    var words = query ? searchWords(query).map(function (hit) { return hit.word; }) : wordsInSet();
+    clearArticle(!!scroll);
+    var count = words.length === 1 ? "1 word" : words.length + " words";
+    setMeta(count, spec.label, false);
+    if (!words.length) {
+      var none = document.createElement("p");
+      none.textContent = "No matching words.";
+      bodyEl.appendChild(none);
+      return;
+    }
     var list = document.createElement("ul");
     list.className = "word-list";
     words.forEach(function (word) {
@@ -509,12 +519,9 @@
         state.filter = spec.id;
         storageSet("forthref.set", spec.id);
         paintChips();
-        var query = searchInput.value.trim();
-        if (!state.quiet && query) {
-          showSuggest(query);
-          return;
-        }
-        if (state.view.kind === "home") showHome();
+        hideSuggest();
+        state.quiet = false;
+        enterListMode(true);
       });
       setsEl.appendChild(button);
     });
@@ -625,9 +632,10 @@
     if (!searchInput.value.trim()) {
       hideSuggest();
       state.hits = [];
-      return;
+    } else {
+      showSuggest(searchInput.value);
     }
-    showSuggest(searchInput.value);
+    enterListMode(false);
   });
   searchInput.addEventListener("focus", function () {
     if (state.quiet) return;
@@ -664,8 +672,9 @@
   window.addEventListener("hashchange", render);
   window.addEventListener("popstate", render);
 
-  var savedFilter = storageGet("forthref.set", "all");
-  state.filter = SETS.some(function (spec) { return spec.id === savedFilter; }) ? savedFilter : "all";
+  var savedFilter = storageGet("forthref.set", "any");
+  if (savedFilter === "all") savedFilter = "any";
+  state.filter = SETS.some(function (spec) { return spec.id === savedFilter; }) ? savedFilter : "any";
   applyTheme(storageGet("forthref.theme", "auto"));
   applySize(Number(storageGet("forthref.size", "2")));
   paintChips();

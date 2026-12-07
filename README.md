@@ -2,7 +2,7 @@
 
 An offline glossary of the Forth 2012 standard, with the chapters on contents, notation, usage, documentation, rationale, implementation, and the early years of Forth.
 
-Search a word (`DUP`, `!`) or a pronunciation (`store`). Word-set chips narrow the search. Share sends the open entry. Type size and light, dark, or auto theme are remembered on this device.
+Search a word (`DUP`, `!`) or a pronunciation (`store`). The search list under the box stays available while you type. Any leaves the page empty until the box has text, and then lists every match. A category button lists the words in that set, narrowed to the search text when the box is not empty. Share sends the open entry. Type size and light, dark, or auto theme are remembered on this device.
 
 The text is compiled into the page. After the first open, the app can be read without a network connection.
 
