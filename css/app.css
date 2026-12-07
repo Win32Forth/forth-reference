@@ -213,10 +213,8 @@ a.brand { color: inherit; text-decoration: none; min-width: 8rem; }
 .sets {
   grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
-  overflow-x: auto;
-  padding-bottom: 0.1rem;
-  -webkit-overflow-scrolling: touch;
 }
 
 .sets button {

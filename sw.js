@@ -1,4 +1,4 @@
-var CACHE = "forthref-shell-v3";
+var CACHE = "forthref-shell-v4";
 var SHELL = [
   "./",
   "./index.html",
