@@ -28,10 +28,13 @@
       <button type="button" id="theme" aria-label="Color theme">Theme</button>
       <button type="button" id="share" aria-label="Share this page">Share</button>
     </div>
-    <div class="search-wrap" id="search-wrap">
-      <label class="sr-only" for="search">Find a Forth word</label>
-      <input id="search" type="search" placeholder="dup, store, or !" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
-      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    <div class="search-row">
+      <button type="button" id="reset">Reset</button>
+      <div class="search-wrap" id="search-wrap">
+        <label class="sr-only" for="search">Find a Forth word</label>
+        <input id="search" type="search" placeholder="dup, store, or !" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+      </div>
     </div>
     <div class="sets" id="sets" role="toolbar" aria-label="Word set"></div>
   </header>

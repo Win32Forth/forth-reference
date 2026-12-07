@@ -626,6 +626,13 @@
     applyTheme(order[(order.indexOf(current) + 1) % order.length]);
   });
   document.getElementById("share").addEventListener("click", shareEntry);
+  document.getElementById("reset").addEventListener("click", function () {
+    searchInput.value = "";
+    state.quiet = false;
+    hideSuggest();
+    state.hits = [];
+    enterListMode(false);
+  });
 
   searchInput.addEventListener("input", function () {
     state.quiet = false;
