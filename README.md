@@ -2,7 +2,7 @@
 
 An offline glossary of the Forth 2012 standard, with the chapters on contents, notation, usage, documentation, rationale, implementation, and the early years of Forth.
 
-Search a word (`DUP`, `!`) or a pronunciation (`store`). Reset, to the left of the box, clears the text. The search list under the box stays available while you type. Any leaves the page empty until the box has text, and then lists every match. A category button lists the words in that set, narrowed to the search text when the box is not empty. Share opens a choice to share or print. Print prints the list or entry on the page. With the search box empty, Share sends https://win32forth.github.io/forth-reference/. Type size and light, dark, or auto theme are remembered on this device.
+Search a word (`DUP`, `!`) or a pronunciation (`store`). Reset, to the left of the box, clears the text. The search list under the box stays available while you type. Any leaves the page empty until the box has text, and then lists every match. A category button lists the words in that set, narrowed to the search text when the box is not empty. Share opens a choice to share or print. Print prints the list or entry on the page. Sharing a search result includes that page's text and a link. With the search box empty, Share sends https://win32forth.github.io/forth-reference/. Type size and light, dark, or auto theme are remembered on this device.
 
 The text is compiled into the page. After the first open, the app can be read without a network connection.
 

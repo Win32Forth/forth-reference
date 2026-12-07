@@ -537,49 +537,83 @@
 
   var SITE = "https://win32forth.github.io/forth-reference/";
 
+  function sheetText() {
+    var saved = statusEl.textContent;
+    statusEl.textContent = "";
+    var list = document.querySelector("#sheet .word-list");
+    var text;
+    if (list) {
+      var lines = [];
+      if (!kickerEl.hidden && kickerEl.textContent.trim()) lines.push(kickerEl.textContent.trim());
+      if (!titleEl.hidden && titleEl.textContent.trim()) lines.push(titleEl.textContent.trim());
+      if (lines.length) lines.push("");
+      var buttons = list.querySelectorAll("button");
+      for (var i = 0; i < buttons.length; i++) {
+        var button = buttons[i];
+        var name = button.querySelector(".hit-name");
+        var setName = button.querySelector(".hit-set");
+        var stack = button.querySelector(".hit-stack");
+        var line = name ? name.textContent.trim() : "";
+        if (setName && setName.textContent.trim()) line += "  " + setName.textContent.trim();
+        if (stack && stack.textContent.trim()) line += "  " + stack.textContent.trim();
+        if (line) lines.push(line);
+      }
+      text = lines.join("\n").trim();
+    } else {
+      text = (document.getElementById("sheet").innerText || "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    statusEl.textContent = saved;
+    return text;
+  }
+
   function shareEntry() {
     var empty = !searchInput.value.trim();
-    var title = "Forth 2012 Reference";
-    var text = "Forth 2012 reference";
-    var url = empty ? SITE : location.href;
-    if (!empty && state.view.kind === "word") {
-      var word = state.view.word;
-      title = word.name + " · Forth 2012";
-      text = word.name + (word.stacks.length ? " " + word.stacks[0].text : "");
-    } else if (!empty && state.view.kind === "chapter") {
-      title = state.view.chapter.title + " · Forth 2012";
-      text = state.view.chapter.title + " from the Forth 2012 reference";
+    if (empty) {
+      deliver({
+        title: "Forth 2012 Reference",
+        text: "Forth 2012 reference",
+        url: SITE
+      }, SITE, "Link copied.");
+      return;
     }
-    var shareData = { title: title, text: text, url: url };
+    var query = searchInput.value.trim();
+    var title = document.title || "Forth 2012 Reference";
+    if (state.view.kind === "home") title = query + " · Forth 2012";
+    var page = sheetText();
+    var text = page ? page + "\n\n" + location.href : location.href;
+    deliver({ title: title, text: text }, text, "Copied.");
+  }
+
+  function deliver(data, fallback, message) {
     if (navigator.share) {
-      navigator.share(shareData).catch(function (err) {
-        if (err.name !== "AbortError") copyLink(url);
+      navigator.share(data).catch(function (err) {
+        if (err.name !== "AbortError") copyText(fallback, message);
       });
     } else {
-      copyLink(url);
+      copyText(fallback, message);
     }
   }
 
-  function copyLink(url) {
+  function copyText(value, message) {
     function copied() {
-      setStatus("Link copied.");
+      setStatus(message);
       setTimeout(function () { setStatus(""); }, 4000);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(copied).catch(function () {
-        setStatus("Could not copy the link. Copy it from the address bar.", true);
+      navigator.clipboard.writeText(value).then(copied).catch(function () {
+        setStatus("Could not copy. Copy it from the address bar.", true);
       });
       return;
     }
     var temp = document.createElement("textarea");
-    temp.value = url;
+    temp.value = value;
     document.body.appendChild(temp);
     temp.select();
     try {
       document.execCommand("copy");
       copied();
     } catch (error) {
-      setStatus("Copy this link: " + url, true);
+      setStatus(value, true);
     }
     document.body.removeChild(temp);
   }
@@ -631,7 +665,7 @@
   document.getElementById("share").addEventListener("click", function () {
     var note = document.getElementById("share-note");
     if (searchInput.value.trim()) {
-      note.textContent = "Print the list or entry on this page, or share a link to it.";
+      note.textContent = "Print the list or entry on this page, or share that text along with a link.";
     } else {
       note.textContent = "Print this page, or share https://win32forth.github.io/forth-reference/";
     }
