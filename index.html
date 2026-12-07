@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto" data-size="2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Offline glossary and chapters from the Forth 2012 standard.">
+  <meta name="theme-color" content="#7c2f2a">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Forth 2012">
+  <title>Forth 2012</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="#/">
+      <p class="brand-kicker">Forth</p>
+      <p class="brand-sub">2012 Reference</p>
+    </a>
+    <div class="controls">
+      <button type="button" id="smaller" aria-label="Smaller text">A−</button>
+      <button type="button" id="larger" aria-label="Larger text">A+</button>
+      <button type="button" id="theme" aria-label="Color theme">Theme</button>
+      <button type="button" id="share" aria-label="Share this page">Share</button>
+    </div>
+    <div class="search-wrap" id="search-wrap">
+      <label class="sr-only" for="search">Find a Forth word</label>
+      <input id="search" type="search" placeholder="dup, store, or !" autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    </div>
+    <div class="sets" id="sets" role="toolbar" aria-label="Word set"></div>
+  </header>
+
+  <main id="reading">
+    <article class="sheet" id="sheet">
+      <p class="status" id="status" role="status"></p>
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title">Loading the glossary</h1>
+      <p class="byline" id="byline" hidden></p>
+      <div class="stacks" id="stacks"></div>
+      <div class="body" id="body"></div>
+      <p class="also" id="also" hidden></p>
+    </article>
+    <footer class="colophon">
+      <p>This glossary and these chapters are the Forth 2012 standard, embedded in this app. The standard is published at <a href="https://forth-standard.org/" target="_blank" rel="noopener noreferrer">forth-standard.org</a>.</p>
+      <p class="install" id="install" hidden></p>
+    </footer>
+  </main>
+
+  <noscript>
+    <p class="noscript">This reference needs JavaScript to open the embedded glossary.</p>
+  </noscript>
+  <script src="js/app.js"></script>
+</body>
+</html>
