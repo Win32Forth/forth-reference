@@ -535,18 +535,21 @@
     el.textContent = "On iPhone or iPad: open in Safari, tap Share, then Add to Home Screen. On Mac: File → Add to Dock, or install from the address bar in Chrome or Edge.";
   }
 
+  var SITE = "https://win32forth.github.io/forth-reference/";
+
   function shareEntry() {
+    var empty = !searchInput.value.trim();
     var title = "Forth 2012 Reference";
     var text = "Forth 2012 reference";
-    if (state.view.kind === "word") {
+    var url = empty ? SITE : location.href;
+    if (!empty && state.view.kind === "word") {
       var word = state.view.word;
       title = word.name + " · Forth 2012";
       text = word.name + (word.stacks.length ? " " + word.stacks[0].text : "");
-    } else if (state.view.kind === "chapter") {
+    } else if (!empty && state.view.kind === "chapter") {
       title = state.view.chapter.title + " · Forth 2012";
       text = state.view.chapter.title + " from the Forth 2012 reference";
     }
-    var url = location.href;
     var shareData = { title: title, text: text, url: url };
     if (navigator.share) {
       navigator.share(shareData).catch(function (err) {
@@ -625,7 +628,23 @@
     var current = document.documentElement.dataset.theme || "auto";
     applyTheme(order[(order.indexOf(current) + 1) % order.length]);
   });
-  document.getElementById("share").addEventListener("click", shareEntry);
+  document.getElementById("share").addEventListener("click", function () {
+    var note = document.getElementById("share-note");
+    if (searchInput.value.trim()) {
+      note.textContent = "Print the list or entry on this page, or share a link to it.";
+    } else {
+      note.textContent = "Print this page, or share https://win32forth.github.io/forth-reference/";
+    }
+    document.getElementById("share-dialog").showModal();
+  });
+  document.getElementById("share-send").addEventListener("click", function () {
+    document.getElementById("share-dialog").close();
+    shareEntry();
+  });
+  document.getElementById("share-print").addEventListener("click", function () {
+    document.getElementById("share-dialog").close();
+    setTimeout(function () { window.print(); }, 0);
+  });
   document.getElementById("reset").addEventListener("click", function () {
     searchInput.value = "";
     state.quiet = false;

@@ -423,6 +423,69 @@ h1.word {
   .word-list .hit-stack { grid-column: 1 / -1; }
 }
 
+#share-dialog {
+  width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+#share-dialog::backdrop { background: rgba(28, 20, 14, 0.45); }
+
+.share-card { padding: 1rem 1rem 1.15rem; }
+
+.share-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+#share-heading { margin: 0; font-size: 1.35rem; }
+
+.text-button { border: 0; }
+
+.share-note {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+}
+
+.share-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.share-actions button { flex: 1; }
+
+.print-only { display: none; }
+
+@media print {
+  .bar, .colophon, .noscript, #share-dialog { display: none !important; }
+  .print-only[hidden] { display: block !important; }
+  body { background: #fff; color: #000; }
+  .sheet { max-width: none; padding: 0 0 1rem; }
+  .print-only {
+    margin: 0 0 1rem;
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    font-size: 0.85rem;
+  }
+  .word-list button, .chapter-list a {
+    border: 0;
+    border-radius: 0;
+    min-height: 0;
+    padding: 0.15rem 0;
+    background: none;
+    break-inside: avoid;
+  }
+  a { color: inherit; text-decoration: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }
 }

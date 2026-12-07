@@ -26,7 +26,7 @@
       <button type="button" id="smaller" aria-label="Smaller text">A−</button>
       <button type="button" id="larger" aria-label="Larger text">A+</button>
       <button type="button" id="theme" aria-label="Color theme">Theme</button>
-      <button type="button" id="share" aria-label="Share this page">Share</button>
+      <button type="button" id="share" aria-label="Share or print">Share</button>
     </div>
     <div class="search-row">
       <button type="button" id="reset">Reset</button>
@@ -54,6 +54,22 @@
       <p class="install" id="install" hidden></p>
     </footer>
   </main>
+
+  <p class="print-only" hidden>Forth 2012 Reference · https://win32forth.github.io/forth-reference/</p>
+
+  <dialog id="share-dialog" aria-labelledby="share-heading">
+    <form method="dialog" class="share-card">
+      <div class="share-head">
+        <h2 id="share-heading">Share</h2>
+        <button type="submit" class="text-button" value="cancel">Close</button>
+      </div>
+      <p class="share-note" id="share-note"></p>
+      <div class="share-actions">
+        <button type="button" id="share-send">Share</button>
+        <button type="button" id="share-print">Print</button>
+      </div>
+    </form>
+  </dialog>
 
   <noscript>
     <p class="noscript">This reference needs JavaScript to open the embedded glossary.</p>
